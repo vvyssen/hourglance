@@ -1,5 +1,8 @@
 import Cocoa
 import SwiftUI
+import os
+
+private let log = Logger(subsystem: "io.github.vvyssen.hourglance", category: "panel")
 
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static private(set) var shared: AppController!
@@ -252,7 +255,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 continue
             }
 
-            let panel = panels[screen] ?? makePanel()
+            var panel = panels[screen] ?? makePanel()
+            if panel.isVisible, !panel.isOnActiveSpace {
+                // Dropped from this Space by the system (see ClockPanel): it never gets back in, but
+                // a new window joins every Space at once.
+                log.info("Panel \(panel.windowNumber) is not in the current Space on \(screen.localizedName, privacy: .public); replacing it")
+                panel.close()
+                panel = makePanel()
+            }
             panels[screen] = panel
             panel.layout(text: text, on: screen, menuBarHeight: barHeight, styleVersion: styleVersion)
             panel.show(alpha: targetAlpha(panel))

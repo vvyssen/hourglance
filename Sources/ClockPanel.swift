@@ -46,6 +46,12 @@ final class ClockPanel: NSPanel {
     // ordered-out window that belonged to it out of all the other Spaces too, and the window never
     // gets them back. A panel that is ordered in stays in every Space. The clock is hidden exactly
     // then: the menu bar is down while someone clicks the green or red button.
+    //
+    // Removing a fullscreen Space while Mission Control is open (e.g. leaving a fullscreen window
+    // from there) does it to ordered-in windows as well: every all-Spaces window, from any app, drops
+    // out of the fullscreen Spaces that already exist. orderFront and resetting collectionBehavior
+    // don't bring it back, and isOnActiveSpace turns false there, so the controller replaces a panel
+    // that has fallen out of the current Space with a new one.
 
     private(set) var isShown = false
 
